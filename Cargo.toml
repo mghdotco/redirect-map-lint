@@ -1,0 +1,18 @@
+[package]
+name = "redirect-map-lint"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Zero-dependency Rust CLI and library to lint, flatten, and simulate HTTP redirect maps (_redirects, CSV, Apache .htaccess, and Nginx)."
+license = "MIT"
+homepage = "https://mghdotco.ir"
+repository = "https://github.com/mghdotco/redirect-map-lint"
+authors = ["MGH.CO <https://mghdotco.ir>"]
+keywords = ["redirects", "seo", "nginx", "htaccess", "linter"]
+categories = ["command-line-utilities", "web-programming"]
+
+[[bin]]
+name = "redirect-map-lint"
+path = "src/main.rs"
+
+[dependencies]

@@ -1,0 +1,5 @@
+# Clean Netlify / Cloudflare Pages redirect map
+/old-blog/* /articles/:splat 301
+/about-us /about 301
+/legacy-docs /docs 308
+/removed-promo 410

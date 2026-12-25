@@ -1,0 +1,10 @@
+name: Feature or format request
+description: Propose a new redirect format or lint rule.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: Describe the proposed rule or input format
+    validations:
+      required: true

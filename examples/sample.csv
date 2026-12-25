@@ -1,0 +1,4 @@
+source,destination,status
+/home-old,/,301
+/docs-v1,/docs/v2,301
+/docs/v2,/docs,301

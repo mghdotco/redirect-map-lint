@@ -1,0 +1,12 @@
+# Redirect map demonstrating chains, loops, duplicates, open redirects, and wildcard shadowing
+/step-1 /step-2 301
+/step-2 /final 301
+/loop-a /loop-b 301
+/loop-b /loop-a 301
+/same /same 301
+/dup /one 301
+/dup /two 301
+/unsafe javascript:alert(1) 301
+/open //evil.example/phish 302
+/* /fallback 302
+/blog /articles 301
