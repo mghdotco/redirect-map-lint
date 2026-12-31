@@ -23,19 +23,25 @@ fn detects_all_supported_formats() {
 
 #[test]
 fn parses_htaccess_and_nginx_rules() {
-    let ht = "RedirectPermanent /old /new\nRedirect 302 /temp /dest\n";
+    let ht =
+        "RedirectPermanent /old /new\nRedirect 302 /temp /dest\nRedirect 410 /removed /ignored\n";
     let parsed_ht = parse_map(ht, InputFormat::Htaccess, None);
-    assert_eq!(parsed_ht.rules.len(), 2);
+    assert_eq!(parsed_ht.rules.len(), 3);
     assert_eq!(parsed_ht.rules[0].status, Some(301));
     assert_eq!(parsed_ht.rules[1].status, Some(302));
+    assert_eq!(parsed_ht.rules[2].status, Some(410));
+    assert_eq!(parsed_ht.rules[2].destination, "");
 
-    let ng = "rewrite ^/blog$ /articles permanent;\nlocation = /v1 {\n  return 308 /v2;\n}\n";
+    let ng = "rewrite ^/blog$ /articles permanent;\nlocation = /v1 {\n  return 308 /v2#latest; # trailing comment\n}\nlocation ~* ^/legacy {\n  return 301 /modern;\n}\n";
     let parsed_ng = parse_map(ng, InputFormat::Nginx, None);
-    assert_eq!(parsed_ng.rules.len(), 2);
+    assert_eq!(parsed_ng.rules.len(), 3);
     assert_eq!(parsed_ng.rules[0].source, "/blog");
     assert_eq!(parsed_ng.rules[0].status, Some(301));
     assert_eq!(parsed_ng.rules[1].source, "/v1");
+    assert_eq!(parsed_ng.rules[1].destination, "/v2#latest");
     assert_eq!(parsed_ng.rules[1].status, Some(308));
+    assert_eq!(parsed_ng.rules[2].source, "^/legacy");
+    assert_eq!(parsed_ng.rules[2].status, Some(301));
 }
 
 #[test]
