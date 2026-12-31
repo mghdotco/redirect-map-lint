@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.1 — 2026-12-31
+
+### Fixed
+
+- Preserve URL fragments (`#...`) inside Nginx redirect targets while still stripping whitespace-preceded `#` comments.
+- Parse Nginx `location` modifiers `~`, `~*`, and `^~` in addition to `=`.
+- Clear destination strings for Apache terminal status directives (`404`/`410`/`451`) even when extra tokens follow the source path.
+
 ## v1.0.0 — 2026-12-25
 
 Initial release of **redirect-map-lint**.

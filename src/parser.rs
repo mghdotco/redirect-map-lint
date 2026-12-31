@@ -297,7 +297,7 @@ fn parse_htaccess(content: &str) -> ParseResult {
                         "gone" => (Some(410), Some("gone".to_string())),
                         _ => parse_status_token(tokens[1]),
                     };
-                    let dest = if matches!(status, Some(410 | 404 | 451)) && tokens.len() == 3 {
+                    let dest = if matches!(status, Some(410 | 404 | 451)) {
                         String::new()
                     } else {
                         tokens[3].to_string()
@@ -330,13 +330,30 @@ fn clean_nginx_regex(pattern: &str) -> String {
     p.replace("\\.", ".").replace("(.*)", "*")
 }
 
+fn strip_nginx_comment(raw: &str) -> &str {
+    let bytes = raw.as_bytes();
+    let mut in_quote: Option<u8> = None;
+    for (i, &b) in bytes.iter().enumerate() {
+        match in_quote {
+            Some(q) if b == q => in_quote = None,
+            Some(_) => {}
+            None if b == b'"' || b == b'\'' => in_quote = Some(b),
+            None if b == b'#' && (i == 0 || bytes[i - 1].is_ascii_whitespace()) => {
+                return raw[..i].trim();
+            }
+            None => {}
+        }
+    }
+    raw.trim()
+}
+
 fn parse_nginx(content: &str) -> ParseResult {
     let mut out = ParseResult::default();
     let mut active_location: Option<String> = None;
 
     for (idx, raw) in strip_bom(content).lines().enumerate() {
         let line_num = idx + 1;
-        let line = raw.split('#').next().unwrap_or("").trim();
+        let line = strip_nginx_comment(raw);
         if line.is_empty() {
             continue;
         }
@@ -344,7 +361,7 @@ fn parse_nginx(content: &str) -> ParseResult {
         if line.starts_with("location ") {
             let parts: Vec<&str> = line.trim_end_matches('{').split_whitespace().collect();
             if parts.len() >= 2 {
-                let loc = if parts[1] == "=" && parts.len() >= 3 {
+                let loc = if matches!(parts[1], "=" | "~" | "~*" | "^~") && parts.len() >= 3 {
                     parts[2]
                 } else {
                     parts[1]
